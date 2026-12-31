@@ -17,4 +17,5 @@ A transparent, real-time lyrics overlay for Windows.
 
 ## About
 YOUTUBE SUPPORT CURRENTLY NOT WORKING
+
 AI was PARTIALLY used
