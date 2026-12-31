@@ -136,7 +136,7 @@ async def main():
         timestamps, texts, session, track, artist, album = new_song_data
         current_track = (track, artist, album)
 
-        widget.update_lyrics(["", "", ""])
+        widget.update_lyrics(["", "", "", ""])
 
         print("Nuove lyrics caricate!")
 
@@ -152,6 +152,7 @@ async def main():
 
 
 app = QtWidgets.QApplication(sys.argv)
+app.setQuitOnLastWindowClosed(False)
 
 loop = qasync.QEventLoop(app)
 asyncio.set_event_loop(loop)

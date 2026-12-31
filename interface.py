@@ -1,4 +1,4 @@
-
+import os
 import sys
 from PySide6 import QtWidgets, QtGui, QtCore
 import ctypes
@@ -42,10 +42,11 @@ class LyricViewer(QtWidgets.QWidget):
         self.setWindowTitle("LyriGlass")
         self.resize(800, 200)
 
-        # Finestra trasparente e senza bordi
+        # Finestra trasparente, senza bordi e senza taskbar
         self.setWindowFlags(
             QtCore.Qt.WindowType.FramelessWindowHint |
-            QtCore.Qt.WindowType.WindowStaysOnTopHint
+            QtCore.Qt.WindowType.WindowStaysOnTopHint |
+            QtCore.Qt.WindowType.Tool
         )
 
         self.setAttribute(
@@ -81,18 +82,10 @@ class LyricViewer(QtWidgets.QWidget):
         self.after_next.setFont(font)
 
         # Allineamento
-        self.previous.setAlignment(
-            QtCore.Qt.AlignmentFlag.AlignCenter
-        )
-        self.current.setAlignment(
-            QtCore.Qt.AlignmentFlag.AlignCenter
-        )
-        self.next.setAlignment(
-            QtCore.Qt.AlignmentFlag.AlignCenter
-        )
-        self.after_next.setAlignment(
-            QtCore.Qt.AlignmentFlag.AlignCenter
-        )
+        self.previous.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        self.current.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        self.next.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        self.after_next.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
 
         # Aspetto grafico
         self.setStyleSheet("""
@@ -118,9 +111,7 @@ class LyricViewer(QtWidgets.QWidget):
         self.handle.setStyleSheet(
             "background-color: white; border-radius: 4px;"
         )
-        self.handle.setCursor(
-            QtCore.Qt.CursorShape.SizeAllCursor
-        )
+        self.handle.setCursor(QtCore.Qt.CursorShape.SizeAllCursor)
         self.handle.hide()
         self.handle.raise_()
 
@@ -129,12 +120,36 @@ class LyricViewer(QtWidgets.QWidget):
         self.timer.timeout.connect(self.check_f8)
         self.timer.start(30)
 
+        # System Tray
+        base_path = os.path.dirname(os.path.abspath(__file__))
+        icon_path = os.path.join(base_path, "logo.ico")
+
+        icon = QtGui.QIcon(icon_path)
+
+        self.tray_icon = QtWidgets.QSystemTrayIcon(self)
+        self.tray_icon.setIcon(icon)
+        self.tray_icon.setToolTip("LyriGlass")
+
+        self.tray_menu = QtWidgets.QMenu(self)
+
+        show_action = self.tray_menu.addAction("Mostra / Nascondi")
+        show_action.triggered.connect(self.toggle_visibility)
+
+        exit_action = self.tray_menu.addAction("Esci")
+        exit_action.triggered.connect(QtWidgets.QApplication.quit)
+
+        self.tray_icon.setContextMenu(self.tray_menu)
+        self.tray_icon.show()
+
     def mousePressEvent(self, event):
         if event.button() == QtCore.Qt.MouseButton.LeftButton:
             if ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8000:
                 self.drag_pos = (
                     event.globalPosition().toPoint() - self.pos()
                 )
+
+    def toggle_visibility(self):
+        self.setVisible(not self.isVisible())
 
     def mouseMoveEvent(self, event):
         if getattr(self, "drag_pos", None) is not None:
@@ -159,10 +174,17 @@ class LyricViewer(QtWidgets.QWidget):
 
             geometry = self.geometry()
 
-            self.setWindowFlag(
-                QtCore.Qt.WindowType.WindowTransparentForInput,
-                not editing
+            # Mantiene tutti i flag, incluso Tool
+            flags = (
+                QtCore.Qt.WindowType.FramelessWindowHint |
+                QtCore.Qt.WindowType.WindowStaysOnTopHint |
+                QtCore.Qt.WindowType.Tool
             )
+
+            if not editing:
+                flags |= QtCore.Qt.WindowType.WindowTransparentForInput
+
+            self.setWindowFlags(flags)
 
             self.setGeometry(geometry)
             self.show()
