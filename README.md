@@ -15,4 +15,6 @@ A transparent, real-time lyrics overlay for Windows.
 - Windows SMTC
 - LRCLIB API
 
+## About
 YOUTUBE SUPPORT CURRENTLY NOT WORKING
+AI was PARTIALLY used
